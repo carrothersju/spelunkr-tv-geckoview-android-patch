@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kiosk build: merged on top of src/main/AndroidManifest.xml.
-     Makes the app a home-screen (launcher) choice, so the box boots straight into Spelunkr. -->
+     Strips HOME category from kiosk flavor while keeping launcher/activity config. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -12,6 +12,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category
+                    android:name="android.intent.category.HOME"
+                    tools:node="remove" />
             </intent-filter>
         </activity>
     </application>
