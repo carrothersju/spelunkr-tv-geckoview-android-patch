@@ -23,8 +23,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 /**
- * Spelunkr in a GeckoView: the site runs on Firefox's engine bundled inside the APK,
- * so it no longer depends on the TV box's (often years-old) system WebView.
+- Spelunkr in a GeckoView: the site runs on Firefox's engine bundled inside the APK,
+- so it no longer depends on the TV box's (often years-old) system WebView.
  */
 public class MainActivity extends Activity {
 
@@ -72,10 +72,10 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Engine preferences that lower CPU/GPU load (and heat) on weak TV boxes. Kiosk build only.
-     *  - 30 fps rendering instead of 60: old TV video is ~30 fps anyway, half the drawing work
-     *  - reduced motion: the page is told to skip decorative animations
-     *  - no spare content processes kept warm in the background (saves RAM)
+- Engine preferences that lower CPU/GPU load (and heat) on weak TV boxes. Kiosk build only.
+-  - 30 fps rendering instead of 60: old TV video is ~30 fps anyway, half the drawing work
+-  - reduced motion: the page is told to skip decorative animations
+-  - no spare content processes kept warm in the background (saves RAM)
      */
     private String writeLiteConfig() {
         if (!BuildConfig.KIOSK) return null;
@@ -185,82 +185,4 @@ public class MainActivity extends Activity {
 
     // ---- Remote: BACK leaves fullscreen, then goes back, then exits (kiosk: stays put).
     //      Kiosk: holding BACK for 1.5 s opens the box's Settings, the way out of kiosk mode.
-    //      D-pad, OK, media and channel keys go straight to the page. ----
-
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent e) {
-        if (e.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
-
-        if (e.getAction() == KeyEvent.ACTION_DOWN) {
-            if (e.getRepeatCount() == 0) {
-                backLongPressed = false;
-            } else if (BuildConfig.KIOSK && !backLongPressed
-                    && e.getEventTime() - e.getDownTime() >= LONG_PRESS_MS) {
-                backLongPressed = true;
-                openSystemSettings();
-            }
-        } else if (e.getAction() == KeyEvent.ACTION_UP) {
-            if (!backLongPressed && !e.isCanceled()) handleBack();
-        }
-        return true;
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        handleBack(); // touch / gesture back
-    }
-
-    private void handleBack() {
-        if (fullScreen && session != null) {
-            session.exitFullScreen();
-        } else if (canGoBack && session != null) {
-            session.goBack();
-        } else if (!BuildConfig.KIOSK) {
-            finish();
-        }
-        // Kiosk at the first page: nothing to leave to, stay on Spelunkr
-    }
-
-    private void openSystemSettings() {
-        try {
-            startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception ignored) {
-            // no Settings app reachable on this box
-        }
-    }
-
-// ---- Lifecycle ----
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (session != null) {
-            session.setActive(false);
-        }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (session != null) {
-            session.setActive(true);
-        }
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (session != null) {
-            session.setActive(true);
-        }
-    }
-
-    @Override
-    protected void onStop() {
-        // Stop playback when the user leaves the app
-        if (session != null) {
-            session.setActive(false);
-        }
-        super.onStop();
-    }
+    //      D-pad, OK,
