@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kiosk build: merged on top of src/main/AndroidManifest.xml.
-     Strips HOME category from kiosk flavor while keeping launcher/activity config. -->
+<!-- Kiosk build: merged on top of src/main/AndroidManifest.xml. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -8,13 +7,12 @@
         android:label="Spelunkr Kiosk"
         tools:replace="android:label">
 
-        <activity android:name=".MainActivity">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category
-                    android:name="android.intent.category.HOME"
-                    tools:node="remove" />
             </intent-filter>
         </activity>
     </application>
