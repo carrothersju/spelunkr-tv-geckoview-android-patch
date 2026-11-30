@@ -233,6 +233,20 @@ public class MainActivity extends Activity {
     // ---- Lifecycle ----
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        if (session != null) {
+            session.setActive(false);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (session != null) session.setActive(true);
+    }
+    
+    @Override
     protected void onStart() {
         super.onStart();
         if (session != null) session.setActive(true);
