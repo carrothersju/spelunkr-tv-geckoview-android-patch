@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---- Lifecycle ----
+// ---- Lifecycle ----
 
     @Override
     protected void onPause() {
@@ -241,49 +241,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
-        if (session != null) session.setActive(true);
+    protected void onResume() {
+        super.onResume();
+        if (session != null) {
+            session.setActive(true);
+        }
     }
-    
+
     @Override
     protected void onStart() {
         super.onStart();
-        if (session != null) session.setActive(true);
+        if (session != null) {
+            session.setActive(true);
+        }
     }
 
     @Override
     protected void onStop() {
         // Stop playback when the user leaves the app
-        if (session != null) session.setActive(false);
+        if (session != null) {
+            session.setActive(false);
+        }
         super.onStop();
     }
-
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars();
-    }
-
-    @SuppressWarnings("deprecation")
-    private void hideSystemBars() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-    }
-
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        if (isFinishing() && session != null) {
-            geckoView.releaseSession();
-            session.close();
-            session = null;
-        }
-        super.onDestroy();
-    }
-}
