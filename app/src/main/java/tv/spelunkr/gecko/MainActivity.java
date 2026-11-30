@@ -185,4 +185,111 @@ public class MainActivity extends Activity {
 
     // ---- Remote: BACK leaves fullscreen, then goes back, then exits (kiosk: stays put).
     //      Kiosk: holding BACK for 1.5 s opens the box's Settings, the way out of kiosk mode.
-    //      D-pad, OK,
+    //      D-pad, OK, media and channel keys go straight to the page. ----
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
+
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (e.getRepeatCount() == 0) {
+                backLongPressed = false;
+            } else if (BuildConfig.KIOSK && !backLongPressed
+                    && e.getEventTime() - e.getDownTime() >= LONG_PRESS_MS) {
+                backLongPressed = true;
+                openSystemSettings();
+            }
+        } else if (e.getAction() == KeyEvent.ACTION_UP) {
+            if (!backLongPressed && !e.isCanceled()) handleBack();
+        }
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack(); // touch / gesture back
+    }
+
+    private void handleBack() {
+        if (fullScreen && session != null) {
+            session.exitFullScreen();
+        } else if (canGoBack && session != null) {
+            session.goBack();
+        } else if (!BuildConfig.KIOSK) {
+            finish();
+        }
+        // Kiosk at the first page: nothing to leave to, stay on Spelunkr
+    }
+
+    private void openSystemSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) {
+            // no Settings app reachable on this box
+        }
+    }
+
+    // ---- Lifecycle ----
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (session != null) {
+            session.setActive(false);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (session != null) {
+            session.setActive(true);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (session != null) {
+            session.setActive(true);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        // Stop playback when the user leaves the app
+        if (session != null) {
+            session.setActive(false);
+        }
+        super.onStop();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void hideSystemBars() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (isFinishing() && session != null) {
+            geckoView.releaseSession();
+            session.close();
+            session = null;
+        }
+        super.onDestroy();
+    }
+}
