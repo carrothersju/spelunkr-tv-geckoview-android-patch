@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
 -  - 30 fps rendering instead of 60: old TV video is ~30 fps anyway, half the drawing work
 -  - reduced motion: the page is told to skip decorative animations
 -  - no spare content processes kept warm in the background (saves RAM)
+-  - disables backdrop-filter blur to save GPU cycles on older hardware
      */
     private String writeLiteConfig() {
         if (!BuildConfig.KIOSK) return null;
@@ -83,7 +84,8 @@ public class MainActivity extends Activity {
                 + "  layout.frame_rate: 30\n"
                 + "  ui.prefersReducedMotion: 1\n"
                 + "  fission.autostart: false\n"
-                + "  dom.ipc.processPrelaunch.enabled: false\n";
+                + "  dom.ipc.processPrelaunch.enabled: false\n"
+                + "  layout.css.backdrop-filter.enabled: false\n";
         try {
             File f = new File(getFilesDir(), "gecko-config.yaml");
             try (FileOutputStream out = new FileOutputStream(f)) {
@@ -122,6 +124,14 @@ public class MainActivity extends Activity {
         canGoBack = false;
         fullScreen = false;
         openSession();
+    }
+
+    private void pauseWebMedia() {
+        if (session != null) {
+            session.evaluateScript(
+                    "document.querySelectorAll('video, audio').forEach(function(el) { "
+                            + "try { el.pause(); } catch (e) {} });");
+        }
     }
 
     // ---- Navigation: back history and a "NO SIGNAL" screen that retries by itself ----
@@ -235,6 +245,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        pauseWebMedia();
         if (session != null) {
             session.setActive(false);
         }
@@ -259,6 +270,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         // Stop playback when the user leaves the app
+        pauseWebMedia();
         if (session != null) {
             session.setActive(false);
         }
