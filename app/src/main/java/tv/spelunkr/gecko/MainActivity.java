@@ -126,14 +126,6 @@ public class MainActivity extends Activity {
         openSession();
     }
 
-    private void pauseWebMedia() {
-        if (session != null) {
-            session.evaluateScript(
-                    "document.querySelectorAll('video, audio').forEach(function(el) { "
-                            + "try { el.pause(); } catch (e) {} });");
-        }
-    }
-
     // ---- Navigation: back history and a "NO SIGNAL" screen that retries by itself ----
 
     private final GeckoSession.NavigationDelegate navigationDelegate = new GeckoSession.NavigationDelegate() {
@@ -245,7 +237,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        pauseWebMedia();
         if (session != null) {
             session.setActive(false);
         }
@@ -270,7 +261,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         // Stop playback when the user leaves the app
-        pauseWebMedia();
         if (session != null) {
             session.setActive(false);
         }
